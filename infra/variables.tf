@@ -77,3 +77,9 @@ variable "app_env_files" {
   type        = map(string)
   sensitive   = true
 }
+
+variable "retired_apps" {
+  description = "App folders removed from infra/apps/: the deploy runs 'docker compose down' for each and deletes /srv/apps/<name>"
+  type        = list(string)
+  default     = []
+}

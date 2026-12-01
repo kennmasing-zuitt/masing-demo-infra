@@ -17,7 +17,6 @@ deploy_host = "masing-demo"
 
 # GHCR tags built by each app repo's "Publish image" workflow (sha-<7-char commit>)
 image_tags = {
-  "portfolio"                = "1.4.0"
   "kisetsuspa-web"           = "sha-1b80f74"
   "airline-booking-system"   = "1.1.2"
   "masings-calculator"       = "sha-85eb9ed"
@@ -31,10 +30,6 @@ image_tags = {
 # One conf.d/<key>.conf each, from files/site.conf.tftpl. Sites needing custom routing:
 # put a hand-written file in proxy/conf.d/ instead.
 simple_sites = {
-  portfolio = {
-    host     = "portfolio.masings.com"
-    upstream = "portfolio:80"
-  }
   kisetsuspa = {
     host     = "kisetsuspa.masings.com"
     upstream = "kisetsuspa:80"
@@ -48,6 +43,10 @@ simple_sites = {
     upstream = "altmobility:80"
   }
 }
+
+# Apps removed from apps/: the deploy stops their containers and deletes /srv/apps/<name>.
+# portfolio.masings.com now redirects to kenneth.masings.com (proxy/conf.d/portfolio-redirect.conf).
+retired_apps = ["portfolio"]
 
 cert_name     = "masings-apps"
 certbot_email = "kennethmasing@gmail.com"
