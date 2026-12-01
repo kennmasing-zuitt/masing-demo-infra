@@ -17,7 +17,7 @@ deploy_host = "masing-demo"
 
 # GHCR tags built by each app repo's "Publish image" workflow (sha-<7-char commit>)
 image_tags = {
-  "portfolio"                = "1.2.1"
+  "portfolio"                = "1.3.0"
   "kisetsuspa-web"           = "sha-1b80f74"
   "airline-booking-system"   = "1.1.2"
   "masings-calculator"       = "sha-85eb9ed"
