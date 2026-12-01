@@ -61,6 +61,7 @@ resource "terraform_data" "deploy" {
     digitalocean_droplet.main.id,
     sha1(jsonencode(local.files)),
     nonsensitive(sha1(jsonencode(local.secret_files))),
+    sha1(jsonencode(var.retired_apps)),
   ]
 
   depends_on = [
@@ -97,6 +98,7 @@ resource "terraform_data" "deploy" {
       "chmod 600 ~/.deploy/bundle.json",
       "sudo python3 - ~/.deploy/bundle.json <<'PY'\n${file("${path.module}/files/unpack.py")}\nPY",
       "sudo docker network inspect web >/dev/null 2>&1 || sudo docker network create web",
+      "for a in ${join(" ", var.retired_apps)}; do if [ -f /srv/apps/$a/compose.yaml ]; then sudo docker compose -f /srv/apps/$a/compose.yaml down --remove-orphans && sudo rm -rf /srv/apps/$a && echo retired $a; fi; done",
       "for a in ${join(" ", local.apps)}; do sudo docker compose -f /srv/apps/$a/compose.yaml pull --quiet && sudo docker compose -f /srv/apps/$a/compose.yaml up -d --remove-orphans --wait --wait-timeout 180; done",
       "sudo /srv/bin/certs.sh bootstrap",
       "sudo docker compose -f /srv/proxy/compose.yaml up -d --remove-orphans",
