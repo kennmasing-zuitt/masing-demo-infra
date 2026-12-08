@@ -26,7 +26,7 @@ image_tags = {
   "kisetsu-scheduler-client" = "sha-0ee9584"
   "b40-capstone1-revamp"     = "sha-868911d"
   "hollow-hall-server"       = "1.3.0" # release-built semver tags
-  "hollow-hall-client"       = "1.0.0"
+  "hollow-hall-client"       = "1.0.1"
 }
 
 # One conf.d/<key>.conf each, from files/site.conf.tftpl. Sites needing custom routing:
