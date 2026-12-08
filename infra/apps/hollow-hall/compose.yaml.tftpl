@@ -1,0 +1,43 @@
+name: hollow-hall
+# Hollow Hall: Express API + Vue client on one origin (hollowhall.masings.com).
+# The proxy sends /api/ to the server and everything else to the client (proxy/conf.d/hollowhall.conf).
+# Secrets come from .env (apps secret "hollow-hall.env"): MONGO_URI (Atlas, own project hollow-hall),
+# SESSION_SECRET, SMTP_PASS, STRIPE_SECRET_KEY. Everything below is non-secret.
+services:
+  server:
+    image: ${images["hollow-hall-server"]}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      CLIENT_URL: https://hollowhall.masings.com         # password-reset links
+      CORS_ORIGINS: https://hollowhall.masings.com       # same origin; listed for the CSRF/origin check
+      TRUST_PROXY: 1                                     # one hop: the Nginx proxy
+      LOG_LEVEL: info
+      EMAIL_TRANSPORT: smtp
+      SMTP_HOST: smtp.mailgun.org
+      SMTP_PORT: 2525                                    # DigitalOcean blocks 25/465/587
+      SMTP_SECURE: "false"                               # STARTTLS on 2525
+      SMTP_USER: postmaster@mail.hollowhall.masings.com
+      EMAIL_FROM: no-reply@mail.hollowhall.masings.com
+      PAYMENT_PROVIDER: stripe                           # test mode; PayMongo later
+      PHOTO_DIR: var/photos
+    volumes:
+      - photos:/app/var/photos                           # profile photos survive image updates
+    networks:
+      web:
+        aliases: [hollow-hall-server]
+    mem_limit: 384m
+  client:
+    image: ${images["hollow-hall-client"]}               # nginx serving the built app on 8080 (mocks on)
+    restart: unless-stopped
+    networks:
+      web:
+        aliases: [hollow-hall-client]
+    mem_limit: 64m
+networks:
+  web:
+    external: true                                       # shared with the Nginx proxy
+volumes:
+  photos:
