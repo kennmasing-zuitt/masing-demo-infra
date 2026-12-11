@@ -27,6 +27,10 @@ image_tags = {
   "b40-capstone1-revamp"     = "sha-868911d"
   "hollow-hall-server"       = "1.3.0" # release-built semver tags
   "hollow-hall-client"       = "1.0.1"
+  # PLANNED placeholders: release publication + anonymous pull/non-root checks required before apply.
+  # Follow existing release naming: git vX.Y.Z -> GHCR X.Y.Z (no v).
+  "pika-cha-server" = "1.0.0"
+  "pika-cha"        = "1.0.0"
 }
 
 # One conf.d/<key>.conf each, from files/site.conf.tftpl. Sites needing custom routing:

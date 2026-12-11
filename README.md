@@ -36,6 +36,8 @@ infra/
 ## Add a site
 1. Publish its image to GHCR (copy `.github/workflows/publish.yml` from an existing app repo).
 2. Add `infra/apps/<app>/compose.yaml.tftpl` joining the external `web` network with an alias.
+   For an API + SPA migration on one hostname, see [Pika Cha migration gates and rollback](docs/pika-cha-migration.md)
+   and run `python3 scripts/verify-pika-cha.py` for credential-free local template/proxy checks.
 3. Simple proxy: an entry in `simple_sites`. Custom routing: a file in `infra/proxy/conf.d/`.
 4. Add its tag to `image_tags`, then `scripts/tf.sh plan -out=tfplan` and `scripts/tf.sh apply tfplan`.
 5. Add the A record at Namecheap (value: `terraform output reserved_ip`). The certificate expands

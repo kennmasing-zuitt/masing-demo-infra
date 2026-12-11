@@ -1,0 +1,36 @@
+name: pika-cha
+# Planned release images, NOT deployable until the gates in docs/pika-cha-migration.md pass.
+# Both images must run non-root; client nginx listens on 8080 and serves SPA deep links.
+# Secret Manager apps map key pika-cha.env -> /srv/apps/pika-cha/.env (not pika-cha-server.env).
+services:
+  server:
+    image: ${images["pika-cha-server"]}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      NODE_OPTIONS: --max-old-space-size=192
+      callbackURL: https://pikacha.masings.com/api/users/google/callback
+    healthcheck:
+      # Exercises an existing read-only DB-backed route; there is no /health endpoint.
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/products/active', {signal: AbortSignal.timeout(5000)}).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    networks:
+      web:
+        aliases: [pika-cha-server]
+    mem_limit: 256m
+  client:
+    image: ${images["pika-cha"]}
+    restart: unless-stopped
+    # VITE_API_URL=/api is baked at BUILD time, not set as a runtime environment variable.
+    networks:
+      web:
+        aliases: [pika-cha-client]
+    mem_limit: 32m
+networks:
+  web:
+    external: true
