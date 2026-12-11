@@ -19,7 +19,8 @@
 - Both published images must be non-root (verify image Config.User and running `id`).
   The frontend must be built with **`VITE_API_URL=/api`**, not an absolute old API URL;
   Vite settings are compile-time and cannot be fixed by container runtime env. Production
-  build must use real API calls, not fixtures/mocks. Server must support Node 22 fetch.
+  build must use real API calls, not fixtures/mocks. The server image uses Node 24
+  for its existing dependency requirements and built-in fetch healthcheck.
 - Server hard memory limit 256 MiB, V8 old-space 192 MiB; static client 32 MiB.
   Read-only host snapshot showed 1967 MiB RAM, 836 MiB available and 463 MiB swap used.
   These are conservative demo limits, not capacity/load-test evidence. Rehearse released
