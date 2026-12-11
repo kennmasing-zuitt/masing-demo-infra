@@ -30,7 +30,7 @@ image_tags = {
   # Release-built tags verified through anonymous GHCR manifest reads.
   # Follow existing release naming: git vX.Y.Z -> GHCR X.Y.Z (no v).
   "pika-cha-server" = "1.0.1"
-  "pika-cha"        = "1.1.0"
+  "pika-cha"        = "1.2.0"
 }
 
 # One conf.d/<key>.conf each, from files/site.conf.tftpl. Sites needing custom routing:
