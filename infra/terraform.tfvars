@@ -31,7 +31,7 @@ image_tags = {
   # Follow existing release naming: git vX.Y.Z -> GHCR X.Y.Z (no v).
   "pika-cha-server" = "1.0.1"
   "pika-cha"        = "1.4.0"
-  # Linea EHR staging (staging-ehr.masings.com); repo tags vX.Y.Z -> GHCR X.Y.Z
+  # Linea EHR staging (staging-linea-ehr.masings.com); repo tags vX.Y.Z -> GHCR X.Y.Z
   "ehr-server" = "1.0.0"
   "ehr-client" = "1.0.0"
 }

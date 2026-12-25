@@ -1,7 +1,7 @@
 name: linea-ehr
-# Linea EHR staging (staging-ehr.masings.com): GraphQL API + Vue client on one origin.
+# Linea EHR staging (staging-linea-ehr.masings.com): GraphQL API + Vue client on one origin.
 # The proxy sends /graphql, /files/ and /exports/ to the server and everything else to the client
-# (proxy/conf.d/staging-ehr.conf). Demo data only.
+# (proxy/conf.d/staging-linea-ehr.conf). Demo data only.
 # Secrets come from .env (apps secret "linea-ehr.env"): MONGO_URI (Atlas M0, own project linea-ehr),
 # TOTP_ENC_KEY (decrypts every stored authenticator secret; must match the data). Everything below is non-secret.
 services:
@@ -13,7 +13,7 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 4000
-      APP_ORIGIN: https://staging-ehr.masings.com   # CSRF/origin check and links
+      APP_ORIGIN: https://staging-linea-ehr.masings.com   # CSRF/origin check and links
       COOKIE_SECURE: "true"                        # __Host- session cookie, HSTS on
       TRUST_PROXY: 1                               # one hop: the Nginx proxy
     networks:
