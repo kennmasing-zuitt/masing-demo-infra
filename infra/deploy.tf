@@ -41,18 +41,20 @@ locals {
     },
   )
 
-  # App secrets: <app>.env in var.app_env_files (from Secret Manager, scripts/tf.sh) => /srv/apps/<app>/.env
+  # App secrets: <app>.env in var.app_env_files (from Secret Manager, scripts/tf.sh) => /srv/apps/<app>/.env.
+  # registry.env (GHCR_USER, GHCR_TOKEN: a read:packages token) => /srv/registry/.env, used to log in
+  # to GHCR before pulling so private packages work.
   secret_files = {
     for f, content in var.app_env_files :
-    "/srv/apps/${trimsuffix(f, ".env")}/.env" => content
+    (f == "registry.env" ? "/srv/registry/.env" : "/srv/apps/${trimsuffix(f, ".env")}/.env") => content
   }
 }
 
 resource "terraform_data" "deploy" {
   lifecycle {
     precondition {
-      condition     = alltrue([for p in keys(local.secret_files) : contains([for a in local.apps : "/srv/apps/${a}/.env"], p)])
-      error_message = "Every <name>.env in app_env_files must match an app folder under infra/apps/."
+      condition     = alltrue([for p in keys(local.secret_files) : contains(concat(["/srv/registry/.env"], [for a in local.apps : "/srv/apps/${a}/.env"]), p)])
+      error_message = "Every <name>.env in app_env_files must match an app folder under infra/apps/ (or be registry.env)."
     }
   }
 
@@ -99,6 +101,8 @@ resource "terraform_data" "deploy" {
       "sudo python3 - ~/.deploy/bundle.json <<'PY'\n${file("${path.module}/files/unpack.py")}\nPY",
       "sudo docker network inspect web >/dev/null 2>&1 || sudo docker network create web",
       "for a in ${join(" ", var.retired_apps)}; do if [ -f /srv/apps/$a/compose.yaml ]; then sudo docker compose -f /srv/apps/$a/compose.yaml down --remove-orphans && sudo rm -rf /srv/apps/$a && echo retired $a; fi; done",
+      # Private GHCR packages: log in (token on stdin) when registry.env is deployed
+      "if sudo test -s /srv/registry/.env; then sudo sh -c '. /srv/registry/.env && printf %s \"$GHCR_TOKEN\" | docker login ghcr.io -u \"$GHCR_USER\" --password-stdin >/dev/null' && echo 'ghcr: logged in'; fi",
       "for a in ${join(" ", local.apps)}; do sudo docker compose -f /srv/apps/$a/compose.yaml pull --quiet && sudo docker compose -f /srv/apps/$a/compose.yaml up -d --remove-orphans --wait --wait-timeout 180; done",
       "sudo /srv/bin/certs.sh bootstrap",
       "sudo docker compose -f /srv/proxy/compose.yaml up -d --remove-orphans",
