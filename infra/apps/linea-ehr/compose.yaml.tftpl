@@ -1,0 +1,64 @@
+name: linea-ehr
+# Linea EHR staging (staging-ehr.masings.com): GraphQL API + Vue client on one origin.
+# The proxy sends /graphql, /files/ and /exports/ to the server and everything else to the client
+# (proxy/conf.d/staging-ehr.conf). Demo data only.
+# Secrets come from .env (apps secret "linea-ehr.env"): MONGO_URI (Atlas M0, own project linea-ehr),
+# TOTP_ENC_KEY (decrypts every stored authenticator secret; must match the data). Everything below is non-secret.
+services:
+  server:
+    image: ${images["ehr-server"]}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      APP_ORIGIN: https://staging-ehr.masings.com   # CSRF/origin check and links
+      COOKIE_SECURE: "true"                        # __Host- session cookie, HSTS on
+      TRUST_PROXY: 1                               # one hop: the Nginx proxy
+    networks:
+      web:
+        aliases: [linea-ehr-server]
+    mem_limit: 384m
+  client:
+    image: ${images["ehr-client"]}                 # nginx serving the built app on 8080
+    restart: unless-stopped
+    networks:
+      web:
+        aliases: [linea-ehr-client]
+    mem_limit: 64m
+  # Nightly mongodump of the Atlas database (M0 has no backups of its own), kept 7 days.
+  # Restore: docker compose -f /srv/apps/linea-ehr/compose.yaml exec backup sh -c
+  #   'mongorestore --uri="$MONGO_URI" --gzip --archive=/backups/<file> --nsFrom="ehr.*" --nsTo="<target>.*"'
+  backup:
+    image: mongo:8.0
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Asia/Manila
+      BACKUP_AT: "02:00"                           # Manila time
+      KEEP_DAYS: 7
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          now=$$(date +%s); next=$$(date -d "today $$BACKUP_AT" +%s)
+          [ "$$next" -le "$$now" ] && next=$$(date -d "tomorrow $$BACKUP_AT" +%s)
+          sleep $$((next - now))
+          f=/backups/ehr-$$(date +%Y%m%dT%H%M).archive.gz
+          if mongodump --uri="$$MONGO_URI" --gzip --archive="$$f.part" --quiet; then
+            mv "$$f.part" "$$f" && echo "backup: $$f"
+          else
+            rm -f "$$f.part"; echo "backup: FAILED" >&2
+          fi
+          find /backups -name 'ehr-*.archive.gz' -mtime +$$((KEEP_DAYS - 1)) -delete
+        done
+    volumes:
+      - backups:/backups
+    networks: [web]
+    mem_limit: 256m
+networks:
+  web:
+    external: true                                 # shared with the Nginx proxy
+volumes:
+  backups:
