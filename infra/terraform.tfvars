@@ -32,7 +32,7 @@ image_tags = {
   "pika-cha-server" = "1.0.1"
   "pika-cha"        = "1.4.0"
   # Linea EHR staging (staging-linea-ehr.masings.com); repo tags vX.Y.Z -> GHCR X.Y.Z
-  "ehr-server" = "1.0.0"
+  "ehr-server" = "1.0.1"
   "ehr-client" = "1.0.0"
 }
 
