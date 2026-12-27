@@ -16,6 +16,10 @@ services:
       APP_ORIGIN: https://staging-linea-ehr.masings.com   # CSRF/origin check and links
       COOKIE_SECURE: "true"                        # __Host- session cookie, HSTS on
       TRUST_PROXY: 1                               # one hop: the Nginx proxy
+      # Public demo accounts for portfolio visitors: this shared password, no authenticator step,
+      # no password change. Published on kenneth.masings.com, so not a secret. Admins stay private.
+      DEMO_PUBLIC_EMAILS: abautista@ehr.local,ftorres@ehr.local,mcastillo@ehr.local,jmgarcia@ehr.local
+      DEMO_PUBLIC_PASSWORD: linea-demo-2026
     networks:
       web:
         aliases: [linea-ehr-server]
@@ -55,6 +59,38 @@ services:
         done
     volumes:
       - backups:/backups
+    networks: [web]
+    mem_limit: 256m
+  # Nightly reset of the public demo: restores /backups/demo-baseline.archive.gz over the database
+  # (--drop), so whatever visitors entered is gone by morning. The baseline is taken once by hand:
+  #   docker compose -f /srv/apps/linea-ehr/compose.yaml exec backup sh -c
+  #     'mongodump --uri="$MONGO_URI" --gzip --archive=/backups/demo-baseline.archive.gz'
+  # It includes the users collection: re-take it after changing an account (e.g. the owner's
+  # password or authenticator), or the reset brings back the old one.
+  demo-reset:
+    image: mongo:8.0
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Asia/Manila
+      RESET_AT: "03:00"                            # Manila time, after the 02:00 backup
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          now=$$(date +%s); next=$$(date -d "today $$RESET_AT" +%s)
+          [ "$$next" -le "$$now" ] && next=$$(date -d "tomorrow $$RESET_AT" +%s)
+          sleep $$((next - now))
+          b=/backups/demo-baseline.archive.gz
+          if [ ! -s "$$b" ]; then echo "demo-reset: no baseline, skipped" >&2; continue; fi
+          if mongorestore --uri="$$MONGO_URI" --gzip --archive="$$b" --drop --quiet; then
+            echo "demo-reset: restored $$b"
+          else
+            echo "demo-reset: FAILED" >&2
+          fi
+        done
+    volumes:
+      - backups:/backups:ro
     networks: [web]
     mem_limit: 256m
 networks:
