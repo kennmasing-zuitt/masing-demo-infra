@@ -3,7 +3,8 @@ name: linea-ehr
 # The proxy sends /graphql, /files/ and /exports/ to the server and everything else to the client
 # (proxy/conf.d/staging-linea-ehr.conf). Demo data only.
 # Secrets come from .env (apps secret "linea-ehr.env"): MONGO_URI (Atlas M0, own project linea-ehr),
-# TOTP_ENC_KEY (decrypts every stored authenticator secret; must match the data). Everything below is non-secret.
+# TOTP_ENC_KEY (decrypts every stored authenticator secret; must match the data), TURNSTILE_SECRET_KEY
+# (Cloudflare Turnstile, EHR-25: without it demo sign-in is refused). Everything below is non-secret.
 services:
   server:
     image: ${images["ehr-server"]}
@@ -20,6 +21,8 @@ services:
       # no password change. Published on kenneth.masings.com, so not a secret. Admins stay private.
       DEMO_PUBLIC_EMAILS: abautista@ehr.local,ftorres@ehr.local,mcastillo@ehr.local,jmgarcia@ehr.local
       DEMO_PUBLIC_PASSWORD: linea-demo-2026
+      # Cloudflare Turnstile widget "Linea EHR staging" (public site key): demo sign-in needs a passed check.
+      TURNSTILE_SITE_KEY: 0x4AAAAAAHE7Pk1PBKwBRY9n
     networks:
       web:
         aliases: [linea-ehr-server]
