@@ -32,8 +32,8 @@ image_tags = {
   "pika-cha-server" = "1.0.1"
   "pika-cha"        = "1.4.0"
   # Linea EHR staging (staging-linea-ehr.masings.com); repo tags vX.Y.Z -> GHCR X.Y.Z
-  "ehr-server" = "1.1.0"
-  "ehr-client" = "1.1.1"
+  "ehr-server" = "1.2.0"
+  "ehr-client" = "1.2.0"
 }
 
 # One conf.d/<key>.conf each, from files/site.conf.tftpl. Sites needing custom routing:
